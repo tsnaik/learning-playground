@@ -1,0 +1,10 @@
+# Core dependencies
+python-dotenv
+jsonschema
+
+# LLM libraries
+ollama
+google-genai
+
+# Browser automation
+playwright
