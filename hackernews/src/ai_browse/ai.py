@@ -7,6 +7,8 @@ easily swapped between Ollama, OpenAI, Anthropic, etc.
 from abc import ABC, abstractmethod
 from typing import List, Dict, Optional
 import ollama
+import os
+import google.generativeai as genai
 
 
 class LLMInterface(ABC):
@@ -111,6 +113,75 @@ class OpenAIProvider(LLMInterface):
         raise NotImplementedError("OpenAI provider not yet implemented")
 
 
+class GeminiProvider(LLMInterface):
+    """Gemini implementation of LLM interface."""
+
+    def __init__(self, model: str = "gemini-2.5-flash", api_key: Optional[str] = None):
+        """Initialize Gemini provider.
+        
+        Args:
+            model: Model name to use
+            api_key: Gemini API key (will use GEMINI_API_KEY env var if not provided)
+        """
+        self.model_name = model
+        self.api_key = api_key or os.getenv("GEMINI_API_KEY")
+        
+        if self.api_key:
+            genai.configure(api_key=self.api_key)
+
+    def generate(self, prompt: str, system_prompt: Optional[str] = None) -> str:
+        """Generate text completion using Gemini.
+        
+        Args:
+            prompt: The user prompt
+            system_prompt: Optional system prompt
+            
+        Returns:
+            Generated text response
+        """
+        try:
+            model = genai.GenerativeModel(
+                self.model_name,
+                system_instruction=system_prompt
+            )
+            response = model.generate_content(prompt)
+            return response.text
+        except Exception as e:
+            raise RuntimeError(f"Gemini API error: {e}")
+
+    def chat(self, messages: List[Dict[str, str]]) -> str:
+        """Generate response using Gemini.
+        
+        Args:
+            messages: List of chat messages
+            
+        Returns:
+            Generated response text
+        """
+        system_instruction = None
+        gemini_messages = []
+        
+        for msg in messages:
+            role = msg["role"]
+            content = msg["content"]
+            
+            if role == "system":
+                system_instruction = content
+            elif role == "user":
+                gemini_messages.append({"role": "user", "parts": [content]})
+            elif role == "assistant":
+                gemini_messages.append({"role": "model", "parts": [content]})
+                
+        try:
+            model = genai.GenerativeModel(
+                self.model_name,
+                system_instruction=system_instruction
+            )
+            response = model.generate_content(gemini_messages)
+            return response.text
+        except Exception as e:
+            raise RuntimeError(f"Gemini API error: {e}")
+
 def create_llm(
     provider: str = "ollama",
     model: Optional[str] = None,
@@ -139,6 +210,9 @@ def create_llm(
     elif provider == "openai":
         model = model or "gpt-4o-mini"
         return OpenAIProvider(model=model, **kwargs)
+    elif provider == "gemini":
+        model = model or "gemini-2.5-flash"
+        return GeminiProvider(model=model, **kwargs)
     else:
         raise ValueError(f"Unsupported provider: {provider}")
 

@@ -6,6 +6,10 @@ from ai_browse.browser import create_browser
 from ai_browse.parser import create_parser
 from ai_browse.ai import Summarizer, Extractor, create_llm
 from ai_browse.db import Database
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 
 @click.group()
@@ -31,14 +35,14 @@ def cli():
 @click.option(
     "--model",
     "-m",
-    default="gemma3:4b",
-    help="LLM model to use for summarization (default: gemma3:4b)",
+    default=None,
+    help="LLM model to use (default depends on provider)",
 )
 @click.option(
     "--provider",
     "-p",
     default="ollama",
-    type=click.Choice(["ollama", "openai"], case_sensitive=False),
+    type=click.Choice(["ollama", "openai", "gemini"], case_sensitive=False),
     help="LLM provider to use (default: ollama)",
 )
 @click.option(

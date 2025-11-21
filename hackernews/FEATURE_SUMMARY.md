@@ -212,7 +212,7 @@ A: Yes! Edit the prompt in `ai.py` `Extractor.extract_category()` method.
 A: Stories are still saved, just without metadata. Check if Ollama is running.
 
 **Q: Can I use a different LLM?**  
-A: Yes! Use `--provider openai` or `--model qwen2.5` flags.
+A: Yes! Use `--provider gemini` or `--provider openai` flags. You can also specify models with `--model`.
 
 ## Summary
 

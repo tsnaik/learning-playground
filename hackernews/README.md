@@ -6,7 +6,7 @@ An AI-powered web browsing and summarization tool built for learning. This proje
 
 - 🌐 **Browser Automation**: Playwright-based web scraping with easy-to-swap interface
 - 🔍 **HTML Parsing**: BeautifulSoup for structured data extraction
-- 🤖 **AI Summarization**: LLM integration (Ollama by default, OpenAI ready)
+- 🤖 **AI Summarization**: LLM integration (Ollama by default, Gemini supported)
 - 🎯 **Hacker News Support**: Built-in parser for HN top stories
 - � **Smart Storage**: SQLite database with AI-extracted metadata (categories, technologies)
 - �🔧 **Extensible**: Clean abstractions make it easy to add new sites and providers
@@ -28,8 +28,9 @@ The project is built with **abstraction layers** that make components easily swa
 │  (browser.py)│        │   (ai.py)   │
 │              │        │             │
 │ - Playwright │        │ - Ollama    │
-│ - Selenium   │        │ - OpenAI    │
-│ - Browserbase│        │ - Claude    │
+│ - Selenium   │        │ - Gemini    │
+│ - Browserbase│        │ - OpenAI    │
+│              │        │ - Claude    │
 └──────┬───────┘        └─────────────┘
        │
 ┌──────▼────────┐
@@ -99,6 +100,18 @@ ollama pull qwen2.5
 ollama pull mistral
 ```
 
+### Setup Gemini (Optional)
+
+1. Get an API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+2. Create a `.env` file in the project root:
+   ```bash
+   cp .env.example .env
+   ```
+3. Add your API key to `.env`:
+   ```
+   GEMINI_API_KEY=your_api_key_here
+   ```
+
 ## Usage
 
 ### Basic Usage
@@ -118,6 +131,12 @@ ai-browse hackernews --no-summary
 
 # Don't save to database
 ai-browse hackernews --no-save
+
+# Use Gemini (requires GEMINI_API_KEY in .env)
+ai-browse hackernews --provider gemini
+
+# Use a specific Gemini model
+ai-browse hackernews --provider gemini --model gemini-2.5-pro
 
 # List available Ollama models
 ai-browse list-models
@@ -264,6 +283,7 @@ def create_browser(browser_type: str = "playwright", **kwargs):
 - [x] Technology detection in articles
 - [ ] Add tests
 - [ ] Add more site parsers (Reddit, Product Hunt, etc.)
+- [x] Implement Gemini provider
 - [ ] Implement OpenAI provider
 - [ ] Add response streaming
 - [ ] Track favorites/reading list

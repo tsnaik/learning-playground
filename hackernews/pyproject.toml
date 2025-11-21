@@ -11,6 +11,8 @@ dependencies = [
     "click>=8.1.0",
     "lxml>=4.9.0",
     "trafilatura>=1.12.0",
+    "google-generativeai>=0.8.5",
+    "python-dotenv>=1.2.1",
 ]
 
 [project.optional-dependencies]
